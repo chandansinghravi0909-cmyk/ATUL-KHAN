@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -127,99 +129,105 @@ fun AiProposalCard(
             .fillMaxWidth()
             .testTag("ai_proposal_card_${proposal.id}")
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = when (proposal.status) {
-                        ProposalStatus.APPLIED -> Icons.Filled.CheckCircle
-                        ProposalStatus.FAILED -> Icons.Filled.ErrorOutline
-                        else -> icon
-                    },
-                    contentDescription = null,
-                    tint = when (proposal.status) {
-                        ProposalStatus.APPLIED -> MaterialTheme.colorScheme.primary
-                        ProposalStatus.FAILED -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.secondary
-                    },
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = proposal.summary,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = { expanded = !expanded },
-                    modifier = Modifier.size(32.dp)
+        SelectionContainer {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
-                        imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (expanded) "Hide preview" else "Show preview",
+                        imageVector = when (proposal.status) {
+                            ProposalStatus.APPLIED -> Icons.Filled.CheckCircle
+                            ProposalStatus.FAILED -> Icons.Filled.ErrorOutline
+                            else -> icon
+                        },
+                        contentDescription = null,
+                        tint = when (proposal.status) {
+                            ProposalStatus.APPLIED -> MaterialTheme.colorScheme.primary
+                            ProposalStatus.FAILED -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.secondary
+                        },
                         modifier = Modifier.size(18.dp)
                     )
-                }
-            }
-
-            if (expanded && previewText.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 170.dp)
-                ) {
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        text = previewText,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = proposal.summary,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    DisableSelection {
+                        IconButton(
+                            onClick = { expanded = !expanded },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                contentDescription = if (expanded) "Hide preview" else "Show preview",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
+                if (expanded && previewText.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(10.dp)
+                            .fillMaxWidth()
+                            .heightIn(max = 170.dp)
+                    ) {
+                        Text(
+                            text = previewText,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .padding(10.dp)
+                        )
+                    }
+                }
+
+                if (proposal.statusNote.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = proposal.statusNote,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (proposal.status == ProposalStatus.FAILED) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
                     )
                 }
-            }
 
-            if (proposal.statusNote.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = proposal.statusNote,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (proposal.status == ProposalStatus.FAILED) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    }
-                )
-            }
-
-            if (proposal.status == ProposalStatus.PENDING || proposal.status == ProposalStatus.FAILED) {
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = {
-                            if (proposal.requiresExplicitConfirmation) {
-                                showDestructiveConfirm = true
-                            } else {
-                                onConfirm()
+                if (proposal.status == ProposalStatus.PENDING || proposal.status == ProposalStatus.FAILED) {
+                    Spacer(Modifier.height(8.dp))
+                    DisableSelection {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (proposal.requiresExplicitConfirmation) {
+                                        showDestructiveConfirm = true
+                                    } else {
+                                        onConfirm()
+                                    }
+                                },
+                                modifier = Modifier.testTag("ai_proposal_confirm_${proposal.id}")
+                            ) {
+                                Text(if (proposal.status == ProposalStatus.FAILED) "Retry Action" else primaryButtonLabel)
                             }
-                        },
-                        modifier = Modifier.testTag("ai_proposal_confirm_${proposal.id}")
-                    ) {
-                        Text(if (proposal.status == ProposalStatus.FAILED) "Retry Action" else primaryButtonLabel)
-                    }
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("ai_proposal_dismiss_${proposal.id}")
-                    ) {
-                        Text("Cancel")
+                            OutlinedButton(
+                                onClick = onDismiss,
+                                modifier = Modifier.testTag("ai_proposal_dismiss_${proposal.id}")
+                            ) {
+                                Text("Cancel")
+                            }
+                        }
                     }
                 }
             }
@@ -425,17 +433,19 @@ fun AiLearningProgressDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = item.conceptName,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = item.status.label + if (item.notes.isNotBlank()) " • ${item.notes}" else "",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
+                                    SelectionContainer(modifier = Modifier.weight(1f)) {
+                                        Column {
+                                            Text(
+                                                text = item.conceptName,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                text = item.status.label + if (item.notes.isNotBlank()) " • ${item.notes}" else "",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
                                     }
                                     IconButton(
                                         onClick = { onDelete(item.id) },

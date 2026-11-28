@@ -2,11 +2,14 @@ package com.example.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 
@@ -69,10 +72,21 @@ fun KnowledgeLibraryTheme(
         createAppTypography(uiFontKey)
     }
 
+    val selectionColors = remember(colorScheme.primary) {
+        TextSelectionColors(
+            handleColor = colorScheme.primary,
+            backgroundColor = colorScheme.primary.copy(alpha = 0.32f)
+        )
+    }
+
     MaterialTheme(
         colorScheme = colorScheme,
         typography = typography,
-        shapes = AppShapes,
-        content = content
-    )
+        shapes = AppShapes
+    ) {
+        CompositionLocalProvider(
+            LocalTextSelectionColors provides selectionColors,
+            content = content
+        )
+    }
 }

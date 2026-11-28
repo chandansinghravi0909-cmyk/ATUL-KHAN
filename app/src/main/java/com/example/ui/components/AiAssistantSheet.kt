@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Undo
@@ -296,13 +298,15 @@ fun AiAssistantSheet(
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
                 ) {
-                    Text(
-                        text = "Selected text: \"${context.selectedText.take(180)}\"",
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    SelectionContainer {
+                        Text(
+                            text = "Selected text: \"${context.selectedText.take(180)}\"",
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 
@@ -381,21 +385,23 @@ fun AiAssistantSheet(
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = "Talk naturally in English, Hindi, or Hinglish",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = "• Tell me what you studied and ask me to make detailed structured notes\n" +
-                                        "• Ask me to create a page, topic, subtopic, or organize your current page\n" +
-                                        "• Track what you've already studied vs. what needs revision\n" +
-                                        "• All page edits are previewed first and never overwrite your original notes silently.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            SelectionContainer {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Text(
+                                        text = "Talk naturally in English, Hindi, or Hinglish",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = "• Tell me what you studied and ask me to make detailed structured notes\n" +
+                                            "• Ask me to create a page, topic, subtopic, or organize your current page\n" +
+                                            "• Track what you've already studied vs. what needs revision\n" +
+                                            "• All page edits are previewed first and never overwrite your original notes silently.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -441,10 +447,12 @@ fun AiAssistantSheet(
                                     )
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = agentState.streamingText,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                SelectionContainer {
+                                    Text(
+                                        text = agentState.streamingText,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                             }
                         }
                     }
@@ -490,18 +498,22 @@ fun AiAssistantSheet(
                                 .testTag("ai_error_card")
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = "AI Request Failed",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = agentState.errorMessage,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
+                                SelectionContainer {
+                                    Column {
+                                        Text(
+                                            text = "AI Request Failed",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(
+                                            text = agentState.errorMessage,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onErrorContainer
+                                        )
+                                    }
+                                }
                                 if (!agentState.lastFailedPrompt.isNullOrBlank()) {
                                     Spacer(Modifier.height(10.dp))
                                     OutlinedButton(
@@ -716,21 +728,25 @@ private fun ChatMessageBubble(
                 shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomStart = 14.dp, bottomEnd = 4.dp),
                 modifier = Modifier.fillMaxWidth(0.86f)
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    if (!message.actionLabel.isNullOrBlank()) {
+                SelectionContainer {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        if (!message.actionLabel.isNullOrBlank()) {
+                            DisableSelection {
+                                Text(
+                                    text = message.actionLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
+                        }
                         Text(
-                            text = message.actionLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            text = message.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
-                        Spacer(Modifier.height(2.dp))
                     }
-                    Text(
-                        text = message.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
                 }
             }
         }
@@ -809,10 +825,12 @@ private fun ChatMessageBubble(
                             )
                         }
                     }
-                    Text(
-                        text = message.text,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    SelectionContainer {
+                        Text(
+                            text = message.text,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
